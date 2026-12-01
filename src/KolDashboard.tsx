@@ -1082,6 +1082,21 @@ export default function KolDashboard({ email }: { email: string }) {
   const [view, setView] = useState<ViewKey>('ringkasan');
   const [picked, setPicked] = useState<string | null>(null);
   const [showPersonal, setShowPersonal] = useState(true);
+  const [navOpen, setNavOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('kol-nav') !== 'hidden';
+    } catch {
+      return true;
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kol-nav', navOpen ? 'shown' : 'hidden');
+    } catch {
+      /* penyimpanan tidak tersedia, pilihan hanya berlaku sesi ini */
+    }
+  }, [navOpen]);
 
   useEffect(() => {
     loadLive().then(setLive).catch((e: unknown) => setLoadErr(e instanceof Error ? e.message : 'Gagal memuat data'));
@@ -1123,8 +1138,12 @@ export default function KolDashboard({ email }: { email: string }) {
 
   return (
     <PiiCtx.Provider value={pii}>
-      <div className="app">
+      <div className={`app ${navOpen ? '' : 'nav-hidden'}`}>
         <main>
+          <button className="btn nav-toggle" onClick={() => setNavOpen(!navOpen)} aria-expanded={navOpen}>
+            <span className="bars" aria-hidden="true" />
+            {navOpen ? 'Sembunyikan menu' : 'Tampilkan menu'}
+          </button>
           <div id="view">{content}</div>
         </main>
 

@@ -36,13 +36,15 @@ button { font: inherit; color: inherit; }
 button:focus-visible, input:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; border-radius: 8px; }
 
 /* ---------- layout: sidebar di kanan ---------- */
-.app { display: grid; grid-template-columns: minmax(0, 1fr) 248px; min-height: 100vh; }
-main { grid-column: 1; grid-row: 1; padding: 34px 44px 72px; min-width: 0; }
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.app.nav-hidden { grid-template-columns: minmax(0, 1fr); }
+.app.nav-hidden aside.side { display: none; }
+main { grid-column: 2; grid-row: 1; padding: 34px 44px 72px; min-width: 0; }
 aside.side {
-  grid-column: 2; grid-row: 1;
+  grid-column: 1; grid-row: 1;
   background: var(--surface);
   color: var(--ink-2);
-  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
   padding: 24px 16px;
   position: sticky; top: 0; height: 100vh; overflow: auto;
   display: flex; flex-direction: column;
@@ -255,8 +257,9 @@ tbody tr:hover { background: #FBF7F9; }
 }
 @media (max-width: 840px) {
   .app { grid-template-columns: 1fr; }
-  aside.side { grid-column: 1; grid-row: auto; position: static; height: auto; border-left: 0; border-top: 1px solid var(--line); }
-  main { grid-column: 1; grid-row: auto; padding: 24px 18px; }
+  aside.side { grid-column: 1; grid-row: 1; position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  main { grid-column: 1; grid-row: 2; padding: 24px 18px; }
+  .app.nav-hidden aside.side { display: none; }
   h1 { font-size: 26px; }
   .bar-btn { grid-template-columns: 120px 1fr 84px; }
 }
@@ -330,3 +333,7 @@ tbody tr:hover { background: #FBF7F9; }
 /* ---------- logo ---------- */
 img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(--shadow); }
 .login-card .brand img.logo { display: inline-block; vertical-align: middle; margin-right: 12px; width: 44px; height: 44px; }
+
+/* ---------- tombol sembunyikan menu ---------- */
+.nav-toggle { margin-bottom: 18px; display: inline-flex; align-items: center; gap: 8px; }
+.nav-toggle .bars { width: 14px; height: 2px; background: currentColor; border-radius: 2px; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; }
