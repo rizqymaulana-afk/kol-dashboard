@@ -22,7 +22,6 @@ const ALLOWED: Record<string, string> = {
   '/ams/contents': 'ams:read',
   '/ams/validation': 'ams:read',
   '/ams/affiliates': 'ams:read',
-  '/finance/tiktok': 'finance:read',
 };
 
 const PARAMS = ['connection_id', 'from', 'to', 'limit', 'offset', 'platform'];

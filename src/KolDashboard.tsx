@@ -629,8 +629,6 @@ function MarketplaceView() {
         <ApiPanel title="TikTok · creator affiliate" path="/affiliate/creators" params={{ connection_id: tiktok }} enabled={!!tiktok} />
         <ApiPanel title="TikTok · pesanan affiliate" path="/affiliate/tiktok/orders" params={{ connection_id: tiktok, ...period }} enabled={!!tiktok} />
       </div>
-      <div style={{ height: 18 }} />
-      <ApiPanel title="TikTok · keuangan" sub="Settlement dan penarikan" path="/finance/tiktok" params={{ connection_id: tiktok, ...period }} enabled={!!tiktok} />
     </>
   );
 }
