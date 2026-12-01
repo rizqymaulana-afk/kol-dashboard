@@ -372,3 +372,7 @@ img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(
 @media (max-width: 1280px) {
   .mkt-stack .grid.eq { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Marketplace: angka besar tidak terpotong ---------- */
+.mkt-stack .kpi .val { font-size: 15px; word-break: break-all; white-space: normal; }
+.mkt-stack .kpis { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
