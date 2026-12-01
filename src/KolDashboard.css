@@ -337,3 +337,15 @@ img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(
 /* ---------- tombol sembunyikan menu ---------- */
 .nav-toggle { margin-bottom: 18px; display: inline-flex; align-items: center; gap: 8px; }
 .nav-toggle .bars { width: 14px; height: 2px; background: currentColor; border-radius: 2px; box-shadow: 0 -4px 0 currentColor, 0 4px 0 currentColor; }
+
+/* ---------- Affiliate marketplace: jarak rapat dan konsisten ---------- */
+.mkt-stack { display: grid; gap: 16px; }
+.mkt-stack > .grid { margin: 0; gap: 16px; }
+.mkt-stack .panel { margin: 0; }
+.kpis.inset { padding: 16px; margin: 0; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.kpis.inset .kpi { padding: 12px 14px; }
+.kpis.inset .kpi .val { font-size: 18px; margin-top: 4px; }
+.sub-block { padding: 0 16px 16px; }
+.sub-title { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted-ink, #6B7180); font-weight: 700; margin: 8px 0; }
+.mkt-stack .table-block .table-tools { padding: 10px 16px; }
+.mkt-stack .table-scroll { max-height: 360px; }

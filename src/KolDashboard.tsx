@@ -568,27 +568,27 @@ function ApiData({ value }: { value: unknown }) {
     return (
       <>
         {scalars.length > 0 && (
-          <div className="kpis" style={{ padding: 16 }}>
+          <div className="kpis inset">
             {scalars.map(([k, v]) => <Kpi key={k} label={k} value={cellText(v, k)} />)}
           </div>
         )}
         {objects.map(([k, v]) => (
-          <div key={k} className="kpis" style={{ padding: 16 }}>
+          <div key={k} className="kpis inset">
             {Object.entries(v as Record<string, unknown>).map(([kk, vv]) => (
               <Kpi key={kk} label={`${k} · ${kk}`} value={cellText(vv, kk)} />
             ))}
           </div>
         ))}
         {arrays.map(([k, v]) => (
-          <div key={k} style={{ padding: '0 16px 16px' }}>
-            <div className="dl-lbl" style={{ margin: '8px 0' }}>{k}</div>
+          <div key={k} className="sub-block">
+            <div className="sub-title">{k}</div>
             <ArrayTable rows={v as unknown[]} />
           </div>
         ))}
       </>
     );
   }
-  return <div className="kpis" style={{ padding: 16 }}><Kpi label="Nilai" value={cellText(value)} /></div>;
+  return <div className="kpis inset"><Kpi label="Nilai" value={cellText(value)} /></div>;
 }
 
 function MarketplaceView() {
@@ -609,25 +609,23 @@ function MarketplaceView() {
 
   return (
     <>
+      <div className="mkt-stack">
       <Head kicker="Marketplace" title="Affiliate marketplace" sub={`Data affiliate dan AMS dari Pusat Integrasi, ${range.from} sampai ${range.to}.`} />
       {connErr && <div className="err">Gagal memuat koneksi: {connErr}</div>}
-      <div className="grid eq">
+      <div className="grid eq mkt-row">
         <ApiPanel title="Koneksi" sub="Status koneksi marketplace" path="/connections" params={{}} />
         <ApiPanel title="Sinkronisasi" sub="Status sinkronisasi tiap koneksi" path="/sync-status" params={{}} />
       </div>
-      <div style={{ height: 18 }} />
       <ApiPanel title="Shopee AMS · toko" sub="Penjualan, pesanan, ROI, dan komisi" path="/ams/shop" params={{ connection_id: shopee, ...period }} enabled={!!shopee} />
-      <div style={{ height: 18 }} />
-      <div className="grid eq">
+      <div className="grid eq mkt-row">
         <ApiPanel title="Shopee AMS · kampanye" path="/ams/campaigns" params={{ connection_id: shopee, ...period }} enabled={!!shopee} />
         <ApiPanel title="Shopee AMS · affiliate" sub="Affiliate yang direkomendasikan Shopee" path="/ams/affiliates" params={{ connection_id: shopee }} enabled={!!shopee} />
       </div>
-      <div style={{ height: 18 }} />
       <ApiPanel title="Shopee affiliate · konversi" path="/affiliate/shopee/conversion" params={{ connection_id: shopee, ...period }} enabled={!!shopee} />
-      <div style={{ height: 18 }} />
-      <div className="grid eq">
+      <div className="grid eq mkt-row">
         <ApiPanel title="TikTok · creator affiliate" path="/affiliate/creators" params={{ connection_id: tiktok }} enabled={!!tiktok} />
         <ApiPanel title="TikTok · pesanan affiliate" path="/affiliate/tiktok/orders" params={{ connection_id: tiktok, ...period }} enabled={!!tiktok} />
+      </div>
       </div>
     </>
   );
