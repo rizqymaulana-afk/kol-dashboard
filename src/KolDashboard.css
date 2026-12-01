@@ -376,3 +376,32 @@ img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(
 /* ---------- Marketplace: angka besar tidak terpotong ---------- */
 .mkt-stack .kpi .val { font-size: 15px; word-break: break-all; white-space: normal; }
 .mkt-stack .kpis { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+
+/* ---------- Marketplace: compact, rapat, tanpa offset ---------- */
+.mkt-stack { gap: 10px; }
+.mkt-stack > .grid { gap: 10px; }
+.mkt-stack .panel > .ph { padding: 9px 12px; }
+.mkt-stack .panel > .ph h2 { font-size: 13px; }
+.mkt-stack .panel > .ph p { font-size: 11px; margin-top: 1px; }
+.mkt-stack .panel > .kpis.inset { padding: 10px; gap: 8px; }
+.mkt-stack .kpis.inset .kpi { padding: 8px 10px; border-radius: 10px; }
+.mkt-stack .kpis.inset .kpi .lbl { font-size: 10px; letter-spacing: .03em; }
+.mkt-stack .kpis.inset .kpi .val { font-size: 13px; margin-top: 2px; font-weight: 700; }
+.mkt-stack .kpi .sub { font-size: 10px; margin-top: 2px; }
+.mkt-stack .sub-block { padding: 0 10px 10px; }
+.mkt-stack .sub-title { font-size: 10px; margin: 6px 0; }
+.mkt-stack .table-tools { padding: 6px 10px; }
+.mkt-stack .search, .mkt-stack .field { padding: 5px 8px; font-size: 12px; min-width: 0; }
+.mkt-stack .table-scroll { max-height: 260px; }
+.mkt-stack table { font-size: 12px; }
+.mkt-stack th, .mkt-stack td { padding: 5px 8px; }
+.mkt-stack th { font-size: 10px; }
+.mkt-stack .table-foot { padding: 6px 10px; }
+.mkt-stack .table-foot .btn { padding: 4px 10px; font-size: 11px; }
+.mkt-stack .empty, .mkt-stack .msg, .mkt-stack .err { padding: 8px 12px; font-size: 12px; margin: 0; }
+.mkt-stack .panel .empty { margin: 8px 10px; padding: 10px; }
+.mkt-stack .panel > .err, .mkt-stack .panel > .msg { padding: 8px 12px; }
+.mkt-stack .panel .table-block { padding: 0; }
+.mkt-stack .panel .table-tools { border-top: 0; }
+.mkt-stack .dl-lbl { font-size: 10px; }
+.mkt-stack .panel .sub-block .kpis.inset { padding: 0; }
