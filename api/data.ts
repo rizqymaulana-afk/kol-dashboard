@@ -61,10 +61,10 @@ export default async function handler(req: Request): Promise<Response> {
   const user = (await who.json()) as { id?: string };
   if (!user.id) return json({ error: 'Sesi tidak valid' }, 401);
 
-  // Hanya anggota brand yang aktif. Policy memberships_read mengizinkan user membaca baris miliknya sendiri,
+  // Hanya anggota brand aktif dengan role yang boleh melihat data affiliate dan keuangan. Policy memberships_read mengizinkan user membaca baris miliknya sendiri,
   // jadi cek dilakukan dengan token user (bukan kunci service).
   const mem = await fetch(
-    `${sbUrl}/rest/v1/app_user_brand_memberships?select=brand_id&user_id=eq.${encodeURIComponent(user.id)}&active=eq.true&limit=1`,
+    `${sbUrl}/rest/v1/app_user_brand_memberships?select=brand_id&user_id=eq.${encodeURIComponent(user.id)}&active=eq.true&role=in.(leader,kol_team,dev,finance,management)&limit=1`,
     { headers: { apikey: anon, authorization: `Bearer ${token}` } },
   );
   const memRows = mem.ok ? ((await mem.json()) as unknown[]) : [];
