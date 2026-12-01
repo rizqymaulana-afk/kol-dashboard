@@ -361,3 +361,14 @@ img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(
 .mkt-stack .panel .table-tools { border-top: 0; }
 .mkt-stack .panel .table-foot { padding: 10px 16px; }
 .mkt-stack .panel .sub-block { padding: 0 16px 14px; }
+
+/* ---------- Marketplace: lebar kolom mengikuti layar, angka tidak terpotong ---------- */
+.mkt-stack > * { min-width: 0; }
+.mkt-stack .grid.eq { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.mkt-stack .kpis.inset { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.mkt-stack .kpis.inset .kpi { min-width: 0; }
+.mkt-stack .kpis.inset .kpi .val { font-size: 16px; overflow-wrap: anywhere; line-height: 1.25; }
+.mkt-stack .kpis.inset .kpi .lbl { overflow-wrap: anywhere; }
+@media (max-width: 1280px) {
+  .mkt-stack .grid.eq { grid-template-columns: minmax(0, 1fr); }
+}
