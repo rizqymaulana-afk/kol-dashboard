@@ -547,10 +547,11 @@ function cellText(v: unknown, key = ''): string {
 function ArrayTable({ rows }: { rows: unknown[] }) {
   const objs = rows.filter((r): r is Record<string, unknown> => r != null && typeof r === 'object' && !Array.isArray(r));
   if (objs.length === 0) return <div className="empty">Belum ada data pada rentang ini.</div>;
-  const keys = [...new Set(objs.slice(0, 10).flatMap((o) => Object.keys(o)))].slice(0, 10);
+  const keys = [...new Set(objs.slice(0, 10).flatMap((o) => Object.keys(o)))].slice(0, 6);
   return (
     <DataTable<Record<string, unknown>>
       rows={objs}
+      pageSize={5}
       empty="Belum ada data."
       cols={keys.map((k) => ({ label: k, render: (r) => cellText(r[k], k), num: typeof objs[0][k] === 'number' }))}
     />
@@ -569,12 +570,12 @@ function ApiData({ value }: { value: unknown }) {
       <>
         {scalars.length > 0 && (
           <div className="kpis inset">
-            {scalars.map(([k, v]) => <Kpi key={k} label={k} value={cellText(v, k)} />)}
+            {scalars.slice(0, 6).map(([k, v]) => <Kpi key={k} label={k} value={cellText(v, k)} />)}
           </div>
         )}
         {objects.map(([k, v]) => (
           <div key={k} className="kpis inset">
-            {Object.entries(v as Record<string, unknown>).map(([kk, vv]) => (
+            {Object.entries(v as Record<string, unknown>).slice(0, 6).map(([kk, vv]) => (
               <Kpi key={kk} label={`${k} · ${kk}`} value={cellText(vv, kk)} />
             ))}
           </div>

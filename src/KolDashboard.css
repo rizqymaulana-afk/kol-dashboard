@@ -405,3 +405,11 @@ img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(
 .mkt-stack .panel .table-tools { border-top: 0; }
 .mkt-stack .dl-lbl { font-size: 10px; }
 .mkt-stack .panel .sub-block .kpis.inset { padding: 0; }
+
+/* ---------- Marketplace: ukuran lebih kecil, data tidak dipaksakan tampil ---------- */
+.mkt-stack .kpis.inset { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.mkt-stack .kpis.inset .kpi { padding: 6px 8px; }
+.mkt-stack .kpis.inset .kpi .val { font-size: 12px; }
+.mkt-stack .kpis.inset .kpi .lbl { font-size: 9px; }
+.mkt-stack .table-scroll { max-height: 200px; }
+.mkt-stack th, .mkt-stack td { padding: 4px 6px; font-size: 11px; }
