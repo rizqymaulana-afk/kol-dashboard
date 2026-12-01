@@ -349,3 +349,15 @@ img.logo { background: #fff; padding: 5px; object-fit: contain; box-shadow: var(
 .sub-title { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted-ink, #6B7180); font-weight: 700; margin: 8px 0; }
 .mkt-stack .table-block .table-tools { padding: 10px 16px; }
 .mkt-stack .table-scroll { max-height: 360px; }
+
+/* ---------- Marketplace: panel rata, tanpa padding ganda ---------- */
+.mkt-stack .panel { padding: 0; }
+.mkt-stack .panel > .ph { margin: 0; padding: 14px 18px; border-bottom: 1px solid var(--line-2); }
+.mkt-stack .panel > .err,
+.mkt-stack .panel > .msg { padding: 14px 18px; margin: 0; }
+.mkt-stack .panel > .kpis.inset { border-top: 0; }
+.mkt-stack .panel .empty { margin: 14px 18px; padding: 18px; }
+.mkt-stack .panel .table-block { padding: 0; }
+.mkt-stack .panel .table-tools { border-top: 0; }
+.mkt-stack .panel .table-foot { padding: 10px 16px; }
+.mkt-stack .panel .sub-block { padding: 0 16px 14px; }
