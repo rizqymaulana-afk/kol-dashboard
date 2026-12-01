@@ -523,37 +523,69 @@ function ApiPanel({ title, sub, path, params, enabled = true }: { title: string;
   );
 }
 
-function cellText(v: unknown): string {
+function cellText(v: unknown, key = ''): string {
   if (v == null || v === '') return '—';
-  if (typeof v === 'number') return n0(v);
+  if (typeof v === 'number') {
+    if (/time|_at|date/i.test(key) && v > 1e9) return fmtDateTime(new Date(v * 1000).toISOString());
+    return n0(v);
+  }
   if (typeof v === 'boolean') return v ? 'Ya' : 'Tidak';
-  if (typeof v === 'object') return JSON.stringify(v).slice(0, 120);
+  if (Array.isArray(v)) return `${n0(v.length)} item`;
+  if (typeof v === 'object') {
+    const parts = Object.entries(v as Record<string, unknown>)
+      .filter(([, x]) => x == null || typeof x !== 'object')
+      .slice(0, 4)
+      .map(([k, x]) => `${k}: ${cellText(x, k)}`);
+    return parts.join(' · ') || '—';
+  }
   const s = String(v);
   if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return fmtDateTime(s);
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return fmtDate(s);
   return s;
 }
 
+function ArrayTable({ rows }: { rows: unknown[] }) {
+  const objs = rows.filter((r): r is Record<string, unknown> => r != null && typeof r === 'object' && !Array.isArray(r));
+  if (objs.length === 0) return <div className="empty">Belum ada data pada rentang ini.</div>;
+  const keys = [...new Set(objs.slice(0, 10).flatMap((o) => Object.keys(o)))].slice(0, 10);
+  return (
+    <DataTable<Record<string, unknown>>
+      rows={objs}
+      empty="Belum ada data."
+      cols={keys.map((k) => ({ label: k, render: (r) => cellText(r[k], k), num: typeof objs[0][k] === 'number' }))}
+    />
+  );
+}
+
 function ApiData({ value }: { value: unknown }) {
   if (value == null) return <div className="empty">Belum ada data.</div>;
-  if (Array.isArray(value)) {
-    const rows = value as Record<string, unknown>[];
-    if (rows.length === 0) return <div className="empty">Belum ada data pada rentang ini.</div>;
-    const keys = Object.keys(rows[0] ?? {}).slice(0, 12);
-    return (
-      <DataTable<Record<string, unknown>>
-        rows={rows}
-        empty="Belum ada data."
-        cols={keys.map((k) => ({ label: k, render: (r) => cellText(r[k]) }))}
-      />
-    );
-  }
+  if (Array.isArray(value)) return <ArrayTable rows={value} />;
   if (typeof value === 'object') {
     const entries = Object.entries(value as Record<string, unknown>);
+    const scalars = entries.filter(([, v]) => v == null || typeof v !== 'object');
+    const objects = entries.filter(([, v]) => v != null && typeof v === 'object' && !Array.isArray(v));
+    const arrays = entries.filter(([, v]) => Array.isArray(v));
     return (
-      <div className="kpis" style={{ padding: 16 }}>
-        {entries.map(([k, v]) => <Kpi key={k} label={k} value={cellText(v)} />)}
-      </div>
+      <>
+        {scalars.length > 0 && (
+          <div className="kpis" style={{ padding: 16 }}>
+            {scalars.map(([k, v]) => <Kpi key={k} label={k} value={cellText(v, k)} />)}
+          </div>
+        )}
+        {objects.map(([k, v]) => (
+          <div key={k} className="kpis" style={{ padding: 16 }}>
+            {Object.entries(v as Record<string, unknown>).map(([kk, vv]) => (
+              <Kpi key={kk} label={`${k} · ${kk}`} value={cellText(vv, kk)} />
+            ))}
+          </div>
+        ))}
+        {arrays.map(([k, v]) => (
+          <div key={k} style={{ padding: '0 16px 16px' }}>
+            <div className="dl-lbl" style={{ margin: '8px 0' }}>{k}</div>
+            <ArrayTable rows={v as unknown[]} />
+          </div>
+        ))}
+      </>
     );
   }
   return <div className="kpis" style={{ padding: 16 }}><Kpi label="Nilai" value={cellText(value)} /></div>;
