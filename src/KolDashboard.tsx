@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from './lib/supabase';
 import './KolDashboard.css';
+import { fetchIntegrasi, last30Days } from './lib/integrasi';
 
 /* ---------- tipe data ---------- */
 type Kol = { id: string; full_name: string; stage_name: string | null; tier: string | null; category: string | null; status: string; domicile: string | null; source: string | null; whatsapp: string | null; email: string | null };
@@ -153,7 +154,7 @@ type Model = ReturnType<typeof derive>;
 type ViewKey =
   | 'ringkasan' | 'kol' | 'konten' | 'sosial'
   | 'kampanye' | 'seeding' | 'produk'
-  | 'pembayaran' | 'pipeline' | 'dokumen' | 'chat' | 'sistem' | 'sumber';
+  | 'pembayaran' | 'pipeline' | 'dokumen' | 'chat' | 'sistem' | 'sumber' | 'marketplace';
 
 const NAV: { group: string; items: { key: ViewKey; label: string }[] }[] = [
   { group: 'Overview', items: [{ key: 'ringkasan', label: 'Ringkasan' }] },
@@ -175,6 +176,7 @@ const NAV: { group: string; items: { key: ViewKey; label: string }[] }[] = [
   ] },
   { group: 'Sistem', items: [{ key: 'sistem', label: 'Sistem & target' }] },
   { group: 'Data sumber', items: [{ key: 'sumber', label: 'Semua tabel' }] },
+  { group: 'Marketplace', items: [{ key: 'marketplace', label: 'Affiliate marketplace' }] },
 ];
 
 /* ---------- ikon sidebar ---------- */
@@ -192,6 +194,7 @@ function Icon({ k }: { k: ViewKey }) {
     case 'pipeline': return <svg {...common}><path d="M3 4h18l-7 9v6l-4 2v-8z" /></svg>;
     case 'dokumen': return <svg {...common}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M8 13h8M8 17h8" /></svg>;
     case 'chat': return <svg {...common}><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-4-1L3 21l1.2-4.2A8.4 8.4 0 1 1 21 11.5z" /></svg>;
+    case 'marketplace': return <svg {...common}><path d="M3 9l2-5h14l2 5" /><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /><path d="M5 12v8h14v-8" /></svg>;
     case 'sumber': return <svg {...common}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6" /></svg>;
     case 'sistem': return <svg {...common}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></svg>;
   }
@@ -489,6 +492,113 @@ function SourceView() {
           />
         )}
       </Panel>
+    </>
+  );
+}
+
+/* ---------- marketplace (Pusat Integrasi) ---------- */
+type Conn = { id: string; label?: string; marketplace?: string; status?: string };
+
+function ApiPanel({ title, sub, path, params, enabled = true }: { title: string; sub?: string; path: string; params: Record<string, string | number | undefined>; enabled?: boolean }) {
+  const [st, setSt] = useState<{ loading: boolean; err: string | null; data: unknown }>({ loading: true, err: null, data: null });
+  const key = JSON.stringify([path, params, enabled]);
+
+  useEffect(() => {
+    if (!enabled) { setSt({ loading: false, err: 'Koneksi belum tersedia di Pusat Integrasi.', data: null }); return; }
+    let alive = true;
+    setSt({ loading: true, err: null, data: null });
+    fetchIntegrasi(path, params)
+      .then((r) => { if (alive) setSt({ loading: false, err: null, data: r.data }); })
+      .catch((e: Error) => { if (alive) setSt({ loading: false, err: e.message, data: null }); });
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  return (
+    <Panel title={title} sub={sub}>
+      {st.loading && <div className="msg">Memuat…</div>}
+      {!st.loading && st.err && <div className="err">{st.err}</div>}
+      {!st.loading && !st.err && <ApiData value={st.data} />}
+    </Panel>
+  );
+}
+
+function cellText(v: unknown): string {
+  if (v == null || v === '') return '—';
+  if (typeof v === 'number') return n0(v);
+  if (typeof v === 'boolean') return v ? 'Ya' : 'Tidak';
+  if (typeof v === 'object') return JSON.stringify(v).slice(0, 120);
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return fmtDateTime(s);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return fmtDate(s);
+  return s;
+}
+
+function ApiData({ value }: { value: unknown }) {
+  if (value == null) return <div className="empty">Belum ada data.</div>;
+  if (Array.isArray(value)) {
+    const rows = value as Record<string, unknown>[];
+    if (rows.length === 0) return <div className="empty">Belum ada data pada rentang ini.</div>;
+    const keys = Object.keys(rows[0] ?? {}).slice(0, 12);
+    return (
+      <DataTable<Record<string, unknown>>
+        rows={rows}
+        empty="Belum ada data."
+        cols={keys.map((k) => ({ label: k, render: (r) => cellText(r[k]) }))}
+      />
+    );
+  }
+  if (typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>);
+    return (
+      <div className="kpis" style={{ padding: 16 }}>
+        {entries.map(([k, v]) => <Kpi key={k} label={k} value={cellText(v)} />)}
+      </div>
+    );
+  }
+  return <div className="kpis" style={{ padding: 16 }}><Kpi label="Nilai" value={cellText(value)} /></div>;
+}
+
+function MarketplaceView() {
+  const [conns, setConns] = useState<Conn[] | null>(null);
+  const [connErr, setConnErr] = useState<string | null>(null);
+  const range = useMemo(() => last30Days(), []);
+
+  useEffect(() => {
+    fetchIntegrasi('/connections')
+      .then((r) => setConns(Array.isArray(r.data) ? (r.data as Conn[]) : []))
+      .catch((e: Error) => setConnErr(e.message));
+  }, []);
+
+  const find = (label: string) => conns?.find((c) => c.label === label)?.id;
+  const shopee = find('shopee_affiliate');
+  const tiktok = find('tiktok_shop');
+  const period = { from: range.from, to: range.to };
+
+  return (
+    <>
+      <Head kicker="Marketplace" title="Affiliate marketplace" sub={`Data affiliate dan AMS dari Pusat Integrasi, ${range.from} sampai ${range.to}.`} />
+      {connErr && <div className="err">Gagal memuat koneksi: {connErr}</div>}
+      <div className="grid eq">
+        <ApiPanel title="Koneksi" sub="Status koneksi marketplace" path="/connections" params={{}} />
+        <ApiPanel title="Sinkronisasi" sub="Status sinkronisasi tiap koneksi" path="/sync-status" params={{}} />
+      </div>
+      <div style={{ height: 18 }} />
+      <ApiPanel title="Shopee AMS · toko" sub="Penjualan, pesanan, ROI, dan komisi" path="/ams/shop" params={{ connection_id: shopee, ...period }} enabled={!!shopee} />
+      <div style={{ height: 18 }} />
+      <div className="grid eq">
+        <ApiPanel title="Shopee AMS · kampanye" path="/ams/campaigns" params={{ connection_id: shopee, ...period }} enabled={!!shopee} />
+        <ApiPanel title="Shopee AMS · affiliate" sub="Affiliate yang direkomendasikan Shopee" path="/ams/affiliates" params={{ connection_id: shopee }} enabled={!!shopee} />
+      </div>
+      <div style={{ height: 18 }} />
+      <ApiPanel title="Shopee affiliate · konversi" path="/affiliate/shopee/conversion" params={{ connection_id: shopee, ...period }} enabled={!!shopee} />
+      <div style={{ height: 18 }} />
+      <div className="grid eq">
+        <ApiPanel title="TikTok · creator affiliate" path="/affiliate/creators" params={{ connection_id: tiktok }} enabled={!!tiktok} />
+        <ApiPanel title="TikTok · pesanan affiliate" path="/affiliate/tiktok/orders" params={{ connection_id: tiktok, ...period }} enabled={!!tiktok} />
+      </div>
+      <div style={{ height: 18 }} />
+      <ApiPanel title="TikTok · keuangan" sub="Settlement dan penarikan" path="/finance/tiktok" params={{ connection_id: tiktok, ...period }} enabled={!!tiktok} />
     </>
   );
 }
@@ -1133,6 +1243,7 @@ export default function KolDashboard({ email }: { email: string }) {
       case 'chat': content = <ChatView live={live} />; break;
       case 'sistem': content = <SystemView live={live} m={model} />; break;
       case 'sumber': content = <SourceView />; break;
+      case 'marketplace': content = <MarketplaceView />; break;
     }
   }
 
