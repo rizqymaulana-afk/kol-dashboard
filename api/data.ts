@@ -58,6 +58,17 @@ export default async function handler(req: Request): Promise<Response> {
     headers: { apikey: anon, authorization: `Bearer ${token}` },
   });
   if (!who.ok) return json({ error: 'Sesi tidak valid' }, 401);
+  const user = (await who.json()) as { id?: string };
+  if (!user.id) return json({ error: 'Sesi tidak valid' }, 401);
+
+  // Hanya anggota brand yang aktif. Policy memberships_read mengizinkan user membaca baris miliknya sendiri,
+  // jadi cek dilakukan dengan token user (bukan kunci service).
+  const mem = await fetch(
+    `${sbUrl}/rest/v1/app_user_brand_memberships?select=brand_id&user_id=eq.${encodeURIComponent(user.id)}&active=eq.true&limit=1`,
+    { headers: { apikey: anon, authorization: `Bearer ${token}` } },
+  );
+  const memRows = mem.ok ? ((await mem.json()) as unknown[]) : [];
+  if (!Array.isArray(memRows) || memRows.length === 0) return json({ error: 'Akses ditolak: bukan anggota brand aktif' }, 403);
 
   if (!apiKey) return json({ error: 'INTEGRASI_API_KEY belum diisi di server' }, 409);
 
